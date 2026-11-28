@@ -1,0 +1,68 @@
+---
+import '@fontsource/wix-madefor-display/500.css'
+import '@fontsource/wix-madefor-display/700.css'
+import '@fontsource/wix-madefor-text/400.css'
+import '@fontsource/wix-madefor-text/600.css'
+import '../styles/global.css'
+import {NAV} from '../lib/nav.js'
+import {getSettings, img} from '../lib/sanity.js'
+
+const {title, description, current = '/'} = Astro.props
+const s = await getSettings()
+const name = s.name || 'Nubras Samayeen'
+const fullTitle = title ? `${title} | ${name}` : name
+const desc = description || s.seoDescription || ''
+const ogImage = img(s.slides?.[0] || s.profileImage, 1200, 630)
+const canonical = new URL(Astro.url.pathname, Astro.site).href
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {desc && <meta name="description" content={desc} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    {desc && <meta property="og:description" content={desc} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <header class="top">
+      <a href="/" class="brand">{name.toUpperCase()}</a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span>ME</span><span>NU</span></button>
+    </header>
+    <nav id="menu" class="menu" hidden>
+      <button class="menu-close" aria-label="Close menu">×</button>
+      <ul>
+        {NAV.map(([label, href]) => (
+          <li><a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      {s.footer || `© 2023 by ${name}`} | Designed by <a href="https://www.marufraihan.works/" target="_blank" rel="noopener">MarufRaihan.Works</a>
+    </footer>
+    <script>
+      const btn = document.querySelector('.menu-btn')
+      const menu = document.getElementById('menu')
+      const close = document.querySelector('.menu-close')
+      const set = (open) => {
+        menu.hidden = !open
+        btn.setAttribute('aria-expanded', String(open))
+        document.documentElement.classList.toggle('lock', open)
+        if (open) menu.querySelector('a')?.focus()
+      }
+      btn.addEventListener('click', () => set(true))
+      close.addEventListener('click', () => set(false))
+      document.addEventListener('keydown', (e) => e.key === 'Escape' && !menu.hidden && (set(false), btn.focus()))
+    </script>
+  </body>
+</html>

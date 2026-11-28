@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro'
+import {toHTML} from '@portabletext/to-html'
+import {getSettings, getSection} from '../lib/sanity.js'
+const s = await getSettings()
+const {tabs: edu} = await getSection('education')
+const aboutHtml = toHTML(s.about || [])
+const cvUrl = s.cvUrl || (s.cv?.asset?._ref ? `https://cdn.sanity.io/files/12fbxutl/production/${s.cv.asset._ref.replace(/^file-/, '').replace(/-(\w+)$/, '.$1')}` : null)
+---
+<Base current="/about" title="About & Contact">
+  <div class="about">
+    <div class="about-head"><h1>About</h1></div>
+    <div class="about-body">
+      <Fragment set:html={aboutHtml} />
+
+      {edu.some((t) => t.entries.length) && (
+        <>
+          <h2>Education</h2>
+          <ul class="entries">
+            {edu.flatMap((t) => t.entries).map((e) => (
+              <li class="entry">
+                <div class="yr">{e.year}</div>
+                <div><h3>{e.title}</h3>{e.details && <p>{e.details}</p>}</div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h2>Contact</h2>
+      <div class="contact">
+        {s.email && <div>Email: <a href={`mailto:${s.email}`}>{s.email}</a></div>}
+        {s.phone && <div>Phone: <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}>{s.phone}</a></div>}
+      </div>
+      {cvUrl && <a class="cv-btn" href={`${cvUrl}?dl=Nubras-Samayeen-CV.pdf`}>Download CV (PDF)</a>}
+
+      {s.links?.length > 0 && (
+        <>
+          <h2>Links</h2>
+          <ul class="links">
+            {s.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label || l.url}</a></li>)}
+          </ul>
+        </>
+      )}
+    </div>
+  </div>
+</Base>

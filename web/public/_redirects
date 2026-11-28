@@ -1,0 +1,15 @@
+# Old Wix URLs
+/home                     /                                   301
+/_files/ugd/50a00f_9d6245e066ef4f2eafd582330bb5ef73.pdf  https://cdn.sanity.io/files/12fbxutl/production/de89834c0a6a8c66ffdc8997f3a3266afb97de15.pdf  302
+/architecture/*           /designworks#architecture           301
+/urban-design/*           /designworks#urban-design           301
+/photography/*            /designworks#photography            301
+/design-awards/*          /achievements#design-awards         301
+/publication-book-chapter/*  /publications#book-chapter       301
+/publication-news-paper/* /publications#news-paper            301
+/publication-journal/*    /publications#journal               301
+/professional-experience/* /professionalexperiences           301
+/exhibitions-1/*          /exhibitions                        301
+/post/*                   /blog                               301
+# CMS (single-page app)
+/studio/*                 /studio/index.html                  200

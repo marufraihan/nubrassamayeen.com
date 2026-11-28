@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro'
+import {getSettings, img} from '../lib/sanity.js'
+const s = await getSettings()
+const name = s.name || 'Nubras Samayeen'
+const slides = (s.slides || []).filter((x) => x?.asset)
+---
+<Base current="/" title="Home">
+  <section class="home">
+    <div class="home-side">
+      {s.profileImage?.asset && <img src={img(s.profileImage, 480, 640)} alt={`Portrait of ${name}`} width="240" height="320" />}
+      <p><strong>{name}</strong> {s.intro}</p>
+    </div>
+    <div class="slides" aria-roledescription="carousel" aria-label="Photographs">
+      {slides.map((sl, i) => (
+        <img
+          class={i === 0 ? 'on' : ''}
+          src={img(sl, 1600)}
+          srcset={`${img(sl, 800)} 800w, ${img(sl, 1600)} 1600w, ${img(sl, 2400)} 2400w`}
+          sizes="(max-width: 760px) 100vw, 66vw"
+          alt={sl.alt || ''}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : undefined}
+        />
+      ))}
+      {slides.length > 1 && <button class="prev" aria-label="Previous photo">‹</button>}
+      {slides.length > 1 && <button class="next" aria-label="Next photo">›</button>}
+    </div>
+  </section>
+  <script>
+    const box = document.querySelector('.slides')
+    const imgs = [...box.querySelectorAll('img')]
+    if (imgs.length > 1) {
+      let i = 0
+      const go = (n) => { imgs[i].classList.remove('on'); i = (n + imgs.length) % imgs.length; imgs[i].classList.add('on') }
+      let t = setInterval(() => go(i + 1), 5000)
+      const reset = () => { clearInterval(t); t = setInterval(() => go(i + 1), 5000) }
+      box.querySelector('.next').addEventListener('click', () => { go(i + 1); reset() })
+      box.querySelector('.prev').addEventListener('click', () => { go(i - 1); reset() })
+    }
+  </script>
+</Base>

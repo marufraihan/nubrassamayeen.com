@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro'
+import {getSection, img} from '../lib/sanity.js'
+const {sectionKey, fallbackTitle, path} = Astro.props
+const {page, tabs} = await getSection(sectionKey)
+const title = page.title || fallbackTitle
+const showTabs = tabs.length > 1
+---
+<Base current={path} title={title}>
+  <div class="band"><h1>{title}</h1></div>
+  {page.intro && <p class="intro">{page.intro}</p>}
+  {showTabs && (
+    <div class="tabs" role="tablist" aria-label={title}>
+      {tabs.map((t, i) => (
+        <button role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.name}</button>
+      ))}
+    </div>
+  )}
+  {(tabs.length ? tabs : [{name: title, entries: []}]).map((t, i) => (
+    <section class="panel" id={`panel-${i}`} role={showTabs ? 'tabpanel' : undefined} aria-labelledby={showTabs ? `tab-${i}` : undefined} hidden={i !== 0}>
+      {t.entries.length === 0 ? (
+        <p class="soon">To be updated soon</p>
+      ) : (
+        <ul class="entries">
+          {t.entries.map((e) => (
+            <li class="entry">
+              <div class="yr">{e.year}</div>
+              <div>
+                <h3>{e.title}</h3>
+                {e.details && <p>{e.details}</p>}
+                {e.image?.asset && <img src={img(e.image, 840)} alt="" loading="lazy" />}
+                {e.link && <a class="more" href={e.link} target="_blank" rel="noopener">{sectionKey === 'publications' ? 'Full Article' : 'View More'}</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ))}
+  <script>
+    const tabs = [...document.querySelectorAll('[role=tab]')]
+    const show = (tab) => {
+      tabs.forEach((t) => {
+        const on = t === tab
+        t.setAttribute('aria-selected', String(on))
+        t.tabIndex = on ? 0 : -1
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on
+      })
+      history.replaceState(null, '', '#' + encodeURIComponent(tab.textContent.trim().toLowerCase().replace(/\s+/g, '-')))
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t))
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); n.focus() }
+      })
+    })
+    const h = decodeURIComponent(location.hash.slice(1))
+    const pre = tabs.find((t) => t.textContent.trim().toLowerCase().replace(/\s+/g, '-') === h)
+    if (pre) show(pre)
+  </script>
+</Base>
