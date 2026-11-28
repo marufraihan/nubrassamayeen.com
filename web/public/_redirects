@@ -12,4 +12,4 @@
 /exhibitions-1/*          /exhibitions                        301
 /post/*                   /blog                               301
 # CMS (single-page app)
-/studio/*                 /studio/index.html                  200
+/studio/*                 /studio/                            200
