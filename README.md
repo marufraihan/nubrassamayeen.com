@@ -5,6 +5,7 @@ Website for Nubras Samayeen, migrated from Wix (November 2026).
 - **web/** — the website (Astro, static). Content comes from Sanity at build time.
 - **studio/** — the CMS (Sanity Studio), served at **/studio** on the live site.
 - **content/** — the content imported from Wix and the CV (kept for reference).
+- **functions/** — serves the CMS at /studio (sends unknown /studio/... URLs to the CMS app).
 - **build.sh** — what Cloudflare Pages runs: builds the CMS and the site into `web/dist`.
 
 ## Editing content
