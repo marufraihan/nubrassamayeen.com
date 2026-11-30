@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import {getSection, img} from '../lib/sanity.js'
+import {safeUrl} from '../lib/safe-url.js'
 const {sectionKey, fallbackTitle, path} = Astro.props
 const {page, tabs} = await getSection(sectionKey)
 const title = page.title || fallbackTitle
@@ -29,7 +30,7 @@ const showTabs = tabs.length > 1
                 <h3>{e.title}</h3>
                 {e.details && <p>{e.details}</p>}
                 {e.image?.asset && <img src={img(e.image, 840)} alt="" loading="lazy" />}
-                {e.link && <a class="more" href={e.link} target="_blank" rel="noopener">{sectionKey === 'publications' ? 'Full Article' : 'View More'}</a>}
+                {safeUrl(e.link) && <a class="more" href={safeUrl(e.link)} target="_blank" rel="noopener">{sectionKey === 'publications' ? 'Full Article' : 'View More'}</a>}
               </div>
             </li>
           ))}

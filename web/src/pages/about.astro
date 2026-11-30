@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import {toHTML} from '@portabletext/to-html'
 import {getSettings, getSection} from '../lib/sanity.js'
+import {safeUrl} from '../lib/safe-url.js'
 const s = await getSettings()
 const {tabs: edu} = await getSection('education')
 const aboutHtml = toHTML(s.about || [])
@@ -38,7 +39,7 @@ const cvUrl = s.cvUrl || (s.cv?.asset?._ref ? `https://cdn.sanity.io/files/12fbx
         <>
           <h2>Links</h2>
           <ul class="links">
-            {s.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label || l.url}</a></li>)}
+            {s.links.map((l) => <li><a href={safeUrl(l.url)} target="_blank" rel="noopener">{l.label || l.url}</a></li>)}
           </ul>
         </>
       )}
